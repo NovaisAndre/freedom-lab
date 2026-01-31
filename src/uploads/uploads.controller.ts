@@ -1,18 +1,13 @@
-@Post('uploads/:id/chunks/:index')
-async uploadChunk(
-  @Param('id') uploadId: string,
-  @Param('index') index: number,
-  @Req() req: Request
-) {
-  const filePath = this.uploadPath(uploadId);
+import { Body, Controller, Post } from '@nestjs/common';
+import { UploadsService } from './uploads.service';
+import { InitUploadDto } from './dtos/init-upload.dto';
 
-  const writeStream = fs.createWriteStream(filePath, {
-    flags: 'r+',
-    start: index * CHUNK_SIZE,
-  });
+@Controller('uploads')
+export class UploadsController {
+  constructor(private readonly uploadsService: UploadsService) {}
 
-  await pipeline(req, writeStream);
-
-  await this.uploadRepo.markChunkReceived(uploadId, index);
+  @Post('init')
+  async initUpload(@Body() body: InitUploadDto) {
+    return this.uploadsService.initUpload(body);
+  }
 }
-
